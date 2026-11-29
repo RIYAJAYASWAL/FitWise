@@ -104,7 +104,7 @@ export const CATEGORY_FIELDS = {
       name: 'shoulder',
       label: 'Shoulder Width',
       unit: 'cm',
-      min: 50,
+      min: 20,
       max: 200,
       default: 44,
       helperText: 'From shoulder seam to seam across back',
@@ -156,7 +156,7 @@ export const CATEGORY_FIELDS = {
       name: 'shoulder',
       label: 'Shoulder Width',
       unit: 'cm',
-      min: 50,
+      min: 20,
       max: 200,
       default: 40,
       helperText: 'Across back from shoulder edge to edge',
@@ -300,7 +300,6 @@ export function SizeForm({
         errors[f.id] = `${f.label} must be between ${f.min} and ${f.max} ${f.unit}`;
       } else {
         measurements[f.id] = num;
-        measurements[f.name] = num;
       }
     });
 

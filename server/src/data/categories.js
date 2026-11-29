@@ -18,7 +18,7 @@ export const MEASUREMENT_RANGES = {
   chest_cm: { min: 50, max: 200 },
   waist_cm: { min: 50, max: 200 },
   hip_cm: { min: 50, max: 200 },
-  shoulder_cm: { min: 50, max: 200 },
+  shoulder_cm: { min: 20, max: 200 },
   bust_cm: { min: 50, max: 200 },
   length_cm: { min: 50, max: 200 },
 };
