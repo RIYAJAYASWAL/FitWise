@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # FitWise — AI Size Intelligence & Returns Reduction Platform
 
 **FitWise** is an end-to-end e-commerce sizing intelligence and returns reduction system. It combines a lightweight, embeddable customer sizing widget, a high-performance machine learning microservice for tailored garment recommendations, an automated sizing diagnostics engine (**Chart Doctor**), and a comprehensive store owner analytics dashboard.
@@ -126,7 +125,7 @@ npm install
 # 3. Configure environment variables in server/.env
 # Copy server/.env.example to server/.env if needed:
 PORT=5000
-MONGO_URI="mongodb+srv://alex:pass123@cluster0.znidj0t.mongodb.net/FitWise?appName=Cluster0"
+MONGO_URI="mongodb+srv://your_mongo_uri.mongodb.net/FitWise?appName=Cluster0"
 ML_SERVICE_URL="http://localhost:8000"
 ML_TIMEOUT_MS=5000
 ML_INTERNAL_KEY="dev-internal-key-secret-123"
@@ -422,4 +421,3 @@ Distributed under the MIT License. See `LICENSE` for details.
 ## Author
 
 **Riya Jayaswal**: [GitHub](https://github.com/RIYAJAYASWAL) 
->>>>>>> 242f85fcf8fe5787c86cecc6c87bbfd8677d7325
