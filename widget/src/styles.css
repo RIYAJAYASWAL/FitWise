@@ -1302,4 +1302,50 @@
   margin-top: 6px;
 }
 
+.fw-remember-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--fw-text-muted);
+}
+
+.fw-remember-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.fw-clear-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--fw-primary);
+  font-size: 12.5px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.fw-not-now-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 16px;
+  border-radius: var(--fw-radius-md);
+  border: 1px solid var(--fw-border);
+  background: transparent;
+  color: var(--fw-text-muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fw-not-now-btn:hover {
+  background: var(--fw-surface);
+  color: var(--fw-text-main);
+}
+
 

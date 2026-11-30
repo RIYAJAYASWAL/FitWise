@@ -145,6 +145,7 @@ export function mountWidget(target, overrideConfig = {}) {
   shadow.appendChild(mountEl);
 
   const root = createRoot(mountEl);
+  container._fitwise_root = root;
   root.render(
     React.createElement(
       React.StrictMode,
@@ -155,6 +156,7 @@ export function mountWidget(target, overrideConfig = {}) {
         apiKey,
         inline: container.getAttribute('data-inline') === 'true' || Boolean(overrideConfig.inline),
         defaultOpen: container.getAttribute('data-open') === 'true' || Boolean(overrideConfig.defaultOpen),
+        autoReevaluate: Boolean(overrideConfig.autoReevaluate),
         forcedVariant:
           overrideConfig.forcedVariant ||
           container.getAttribute('data-variant') ||
@@ -190,11 +192,27 @@ export function initAll() {
   });
 }
 
+export function unmountWidget(target) {
+  const container = typeof target === 'string' ? document.querySelector(target) : target;
+  if (!container) return;
+  if (container._fitwise_root) {
+    try {
+      container._fitwise_root.unmount();
+    } catch {
+      // ignore
+    }
+    container._fitwise_root = null;
+  }
+  container._fitwise_mounted = false;
+}
+
 // Expose window.FitWise immediately when script evaluates
 if (typeof window !== 'undefined') {
   window.FitWise = window.FitWise || {};
   window.FitWise.init = initAll;
   window.FitWise.mount = mountWidget;
+  window.FitWise.mountWidget = mountWidget;
+  window.FitWise.unmount = unmountWidget;
   window.FitWise.track = track;
   window.FitWise.version = '1.0.0';
 

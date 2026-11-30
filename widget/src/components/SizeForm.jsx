@@ -171,6 +171,39 @@ export const SUPPORTED_REGIONS = [
   { code: 'IN', label: 'IN (India)' },
 ];
 
+export const SAVED_MEASUREMENTS_KEY = 'fitwise.measurements.v1';
+
+function readSavedMeasurements() {
+  try {
+    const raw = localStorage.getItem(SAVED_MEASUREMENTS_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSavedMeasurements(measurements) {
+  try {
+    const existing = readSavedMeasurements() || {};
+    localStorage.setItem(
+      SAVED_MEASUREMENTS_KEY,
+      JSON.stringify({ ...existing, ...measurements })
+    );
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function clearSavedMeasurements() {
+  try {
+    localStorage.removeItem(SAVED_MEASUREMENTS_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 /**
  * SizeForm component:
  * - Fetches the product size chart to determine category and region
@@ -187,6 +220,7 @@ export function SizeForm({
   region: propRegion,
   initialRegion,
   onSubmit,
+  onCancel,
   loading: submitting = false,
   error: submitError = null,
   isSlow = false,
@@ -200,6 +234,7 @@ export function SizeForm({
   const [selectedRegion, setSelectedRegion] = useState(initialReg);
   const [fetchingChart, setFetchingChart] = useState(false);
   const [chartError, setChartError] = useState(null);
+  const [rememberMe, setRememberMe] = useState(false);
 
   // Field values and validation errors
   const [values, setValues] = useState({});
@@ -257,18 +292,31 @@ export function SizeForm({
   const activeCategoryKey = (category || 'tshirt').toLowerCase();
   const fields = CATEGORY_FIELDS[activeCategoryKey] || CATEGORY_FIELDS.tshirt;
 
-  // Initialize or update default values when category changes
+  // Initialize or update default / saved values when category changes
   useEffect(() => {
+    const saved = readSavedMeasurements();
     setValues((prev) => {
       const next = { ...prev };
       fields.forEach((f) => {
         if (next[f.id] === undefined && next[f.name] === undefined) {
-          next[f.id] = f.default;
+          next[f.id] = saved && saved[f.id] !== undefined ? saved[f.id] : f.default;
         }
       });
       return next;
     });
   }, [activeCategoryKey]);
+
+  const handleClearSaved = () => {
+    clearSavedMeasurements();
+    setRememberMe(false);
+    setValues((prev) => {
+      const next = { ...prev };
+      fields.forEach((f) => {
+        next[f.id] = f.default;
+      });
+      return next;
+    });
+  };
 
   const handleInputChange = (fieldId, val) => {
     setValues((prev) => ({
@@ -309,6 +357,10 @@ export function SizeForm({
     }
 
     setValidationErrors({});
+
+    if (rememberMe) {
+      writeSavedMeasurements(measurements);
+    }
 
     if (typeof onSubmit === 'function') {
       onSubmit(measurements, selectedRegion);
@@ -437,7 +489,26 @@ export function SizeForm({
         })}
       </div>
 
-      {/* Submit Action */}
+      {/* Remember measurements & Clear link */}
+      <div className="fw-remember-row">
+        <label className="fw-remember-label">
+          <input
+            type="checkbox"
+            checked={rememberMe}
+            onChange={(e) => setRememberMe(e.target.checked)}
+          />
+          <span>Remember my measurements on this device</span>
+        </label>
+        <button
+          type="button"
+          className="fw-clear-link"
+          onClick={handleClearSaved}
+        >
+          Clear saved measurements
+        </button>
+      </div>
+
+      {/* Submit & Not now Actions */}
       <div className="fw-form-footer">
         <button
           type="submit"
@@ -457,6 +528,15 @@ export function SizeForm({
             </span>
           )}
         </button>
+        {typeof onCancel === 'function' && (
+          <button
+            type="button"
+            className="fw-not-now-btn"
+            onClick={onCancel}
+          >
+            Not now
+          </button>
+        )}
       </div>
     </form>
   );

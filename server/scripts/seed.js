@@ -33,10 +33,10 @@ const hashKey = (key) => crypto.createHash("sha256").update(key).digest("hex");
 
 // 8 Products across tshirt, jeans, kurta, blouse and regions US, UK, EU, IN
 export const SEED_PRODUCTS = [
-  // 1. T-Shirt - Regular (US)
+  // 1. Men's T-Shirt - Regular (US)
   {
     sku: "SKU-TSHIRT-CLASSIC",
-    name: "Classic Crewneck Tee",
+    name: "Men's Classic Crewneck Tee",
     imageUrl: "https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=800",
     brand: "UrbanClassic",
     category: "tshirt",
@@ -51,11 +51,11 @@ export const SEED_PRODUCTS = [
     ],
     flagCount: 0,
   },
-  // 2. T-Shirt - Slim / Runs Small (EU)
+  // 2. Men's T-Shirt - Slim / Runs Small (EU)
   {
     sku: "SKU-TSHIRT-SLIM",
-    name: "Slim Fit Stretch Tee",
-    imageUrl: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=800",
+    name: "Men's Slim Fit Stretch Tee",
+    imageUrl: "/mens-slim-tee.jpg",
     brand: "EuroFit",
     category: "tshirt",
     region: "EU",
@@ -73,7 +73,7 @@ export const SEED_PRODUCTS = [
   {
     sku: "SKU-JEANS-REGULAR",
     name: "Oversized Denim Jacket",
-    imageUrl: "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=800",
+    imageUrl: "/denim-jacket.jpg",
     brand: "DenimCraft",
     category: "jeans",
     region: "US",
@@ -87,11 +87,11 @@ export const SEED_PRODUCTS = [
     ],
     flagCount: 0,
   },
-  // 4. Jeans - Skinny / Runs Small (UK)
+  // 4. Men's Jeans - Slim Tapered / Runs Small (UK)
   {
     sku: "SKU-JEANS-SKINNY",
-    name: "Skinny High-Rise Jeans",
-    imageUrl: "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=800",
+    name: "Men's Slim Tapered Jeans",
+    imageUrl: "/mens-tapered-jeans.jpg",
     brand: "LondonDenim",
     category: "jeans",
     region: "UK",
@@ -109,7 +109,7 @@ export const SEED_PRODUCTS = [
   {
     sku: "SKU-KURTA-ANARKALI",
     name: "Anarkali Embroidered Kurta",
-    imageUrl: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800",
+    imageUrl: "/kurta-anarkali.jpg",
     brand: "Rivaaz",
     category: "kurta",
     region: "IN",
@@ -127,7 +127,7 @@ export const SEED_PRODUCTS = [
   {
     sku: "SKU-KURTA-STRAIGHT",
     name: "Straight Cut Cotton Kurta",
-    imageUrl: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=800",
+    imageUrl: "/kurta-straight.jpg",
     brand: "VedicVibe",
     category: "kurta",
     region: "IN",
@@ -174,6 +174,24 @@ export const SEED_PRODUCTS = [
       { size: "L", bust: [96, 102], waist: [80, 86], shoulder: [41, 43] },
       { size: "XL", bust: [102, 109], waist: [86, 93], shoulder: [43, 45] },
       { size: "XXL", bust: [109, 117], waist: [93, 101], shoulder: [45, 47] },
+    ],
+    flagCount: 0,
+  },
+  // 9. Men's Kurta - Linen (IN)
+  {
+    sku: "SKU-KURTA-MEN",
+    name: "Men's Handloom Linen Kurta",
+    imageUrl: "/mens-linen-kurta.jpg",
+    brand: "IndusWeave",
+    category: "kurta",
+    region: "IN",
+    sizeChart: [
+      { size: "XS", shoulder: [40, 42], bust: [90, 95], length: [96, 100] },
+      { size: "S", shoulder: [42, 44], bust: [95, 100], length: [99, 103] },
+      { size: "M", shoulder: [44, 46], bust: [100, 106], length: [102, 106] },
+      { size: "L", shoulder: [46, 48], bust: [106, 112], length: [105, 109] },
+      { size: "XL", shoulder: [48, 50], bust: [112, 118], length: [108, 112] },
+      { size: "XXL", shoulder: [50, 52], bust: [118, 126], length: [111, 115] },
     ],
     flagCount: 0,
   },
@@ -420,6 +438,7 @@ export const seedDatabase = async (customUri, { closeConnection = false } = {}) 
     // 6. Seed Purchases & Recommendations with realistic status mix:
     // ~30% pending (90), ~50% kept (150), ~20% returned (60)
     const allSkus = SEED_PRODUCTS.map((p) => p.sku);
+    const purchaseSkus = SEED_PRODUCTS.slice(0, 8).map((p) => p.sku);
     await Purchase.deleteMany({ sku: { $in: allSkus } });
     await Recommendation.deleteMany({ storeId: DEMO_STORE_ID });
 
@@ -428,7 +447,7 @@ export const seedDatabase = async (customUri, { closeConnection = false } = {}) 
     const purchaseDocs = [];
 
     for (let i = 0; i < 300; i++) {
-      const sku = allSkus[i % allSkus.length];
+      const sku = purchaseSkus[i % purchaseSkus.length];
       const userId = `usr_${1000 + (i % 65)}`;
       const size = SIZES[(i + 2) % SIZES.length];
       const isKurta = sku.includes("KURTA");

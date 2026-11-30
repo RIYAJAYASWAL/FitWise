@@ -50,6 +50,13 @@ export function App({
     reset: resetRecommendation,
   } = useRecommend({ apiUrl, apiKey });
 
+  // Reset recommendation and modal state when productId changes
+  useEffect(() => {
+    resetRecommendation();
+    setIsModalOpen(false);
+    setInlineOpen(defaultOpen);
+  }, [productId]);
+
   // Expose current context to window.FitWise for window.FitWise.track()
   useEffect(() => {
     if (typeof window !== 'undefined' && window.FitWise) {
@@ -103,6 +110,13 @@ export function App({
   };
 
   const handleCalculate = async (measurements, targetRegion) => {
+    if (typeof window !== 'undefined' && window.FitWise && measurements) {
+      window.FitWise._lastMeasurements = {
+        ...(window.FitWise._lastMeasurements || {}),
+        ...measurements,
+      };
+    }
+
     // Send recommend_requested on submit
     sendEvent(
       {
@@ -120,6 +134,15 @@ export function App({
       measurements,
       visitorId,
       region: targetRegion || region,
+    }).then((res) => {
+      if (typeof window !== 'undefined' && res?.recommendedSize) {
+        window.dispatchEvent(
+          new CustomEvent('fitwise:recommendation', {
+            detail: { size: res.recommendedSize, regionSize: res.regionSize },
+          })
+        );
+      }
+      return res;
     });
   };
 
@@ -162,6 +185,7 @@ export function App({
             category={category}
             region={region}
             onSubmit={handleCalculate}
+            onCancel={() => setInlineOpen(false)}
             loading={calcLoading}
             error={calcError ? (calcError.message || String(calcError)) : null}
             isSlow={isSlow}

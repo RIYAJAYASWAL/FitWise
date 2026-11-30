@@ -93,14 +93,8 @@ export function WidgetPreview() {
 
   const selectedProduct = products.find((p) => p.sku === selectedSku) || products[0];
 
-  // Gallery images array
-  const galleryPhotos = [
-    "/preview-model.jpg",
-    selectedProduct?.imageUrl || "/preview-model.jpg",
-    "https://images.unsplash.com/photo-1551803091-e20673f15770?w=800",
-    "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800",
-    "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=800",
-  ];
+  // Product thumbnails synced with the catalog
+  const galleryProducts = products.length > 0 ? products : [];
 
   // 2. Mount and remount LIVE widget when selectedSku changes
   useEffect(() => {
@@ -188,6 +182,10 @@ export function WidgetPreview() {
     return () => {
       isMounted = false;
       if (widgetMountRef.current) {
+        const node = widgetMountRef.current.querySelector("#fitwise-widget-live-node");
+        if (node && window.FitWise && typeof window.FitWise.unmount === "function") {
+          window.FitWise.unmount(node);
+        }
         widgetMountRef.current.innerHTML = "";
       }
     };
@@ -443,23 +441,26 @@ export function WidgetPreview() {
                 alignItems: "flex-start",
               }}
             >
-              {/* Vertical Thumbnail Strip */}
+              {/* Vertical Thumbnail Strip (synced with products) */}
               <div
                 style={{
                   display: "flex",
                   flexDirection: "column",
                   gap: "8px",
                   flexShrink: 0,
+                  maxHeight: "520px",
+                  overflowY: "auto",
                 }}
               >
-                {galleryPhotos.map((url, idx) => {
-                  const isActive = activeThumbIndex === idx;
+                {galleryProducts.map((p) => {
+                  const isActive = p.sku === selectedProduct?.sku;
                   return (
                     <button
-                      key={idx}
+                      key={p.sku}
                       type="button"
-                      onClick={() => setActiveThumbIndex(idx)}
-                      aria-label={`View photo ${idx + 1}`}
+                      onClick={() => setSelectedSku(p.sku)}
+                      title={`${p.name} (${p.category})`}
+                      aria-label={`Select ${p.name}`}
                       style={{
                         width: "48px",
                         height: "56px",
@@ -474,8 +475,8 @@ export function WidgetPreview() {
                       }}
                     >
                       <img
-                        src={url}
-                        alt={`Thumbnail ${idx + 1}`}
+                        src={p.imageUrl || "/preview-model.jpg"}
+                        alt={p.name}
                         style={{
                           width: "100%",
                           height: "100%",
@@ -507,7 +508,7 @@ export function WidgetPreview() {
                 }}
               >
                 <img
-                  src={galleryPhotos[activeThumbIndex] || "/preview-model.jpg"}
+                  src={selectedProduct?.imageUrl || "/preview-model.jpg"}
                   alt={selectedProduct?.name || "Product Showcase"}
                   style={{
                     width: "100%",

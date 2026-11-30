@@ -206,4 +206,44 @@ describe('SizeForm component (components/SizeForm.jsx)', () => {
       expect(submittedMeasurements.waist_cm).toBe(84);
     });
   });
+
+  describe('Remember Measurements & Not Now', () => {
+    beforeEach(() => {
+      localStorage.clear();
+    });
+
+    it('checkbox is unchecked by default; saves to localStorage when ticked, prefills on remount, and clears via link', () => {
+      const handleSubmit = vi.fn();
+      const { unmount } = render(<SizeForm category="tshirt" region="US" onSubmit={handleSubmit} />);
+
+      const checkbox = screen.getByLabelText(/remember my measurements on this device/i);
+      expect(checkbox.checked).toBe(false);
+
+      fireEvent.change(screen.getByLabelText(/^height/i), { target: { value: '182' } });
+      fireEvent.click(checkbox);
+      expect(checkbox.checked).toBe(true);
+
+      fireEvent.click(screen.getByRole('button', { name: /get my recommended size/i }));
+
+      const stored = JSON.parse(localStorage.getItem('fitwise.measurements.v1'));
+      expect(stored.height_cm).toBe(182);
+
+      unmount();
+
+      render(<SizeForm category="tshirt" region="US" onSubmit={handleSubmit} />);
+      expect(screen.getByLabelText(/^height/i).value).toBe('182');
+
+      fireEvent.click(screen.getByRole('button', { name: /clear saved measurements/i }));
+      expect(localStorage.getItem('fitwise.measurements.v1')).toBeNull();
+      expect(screen.getByLabelText(/^height/i).value).toBe('175');
+    });
+
+    it('calls onCancel when "Not now" button is clicked', () => {
+      const handleCancel = vi.fn();
+      render(<SizeForm category="tshirt" region="US" onCancel={handleCancel} />);
+
+      fireEvent.click(screen.getByRole('button', { name: /not now/i }));
+      expect(handleCancel).toHaveBeenCalledTimes(1);
+    });
+  });
 });

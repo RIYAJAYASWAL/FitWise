@@ -216,4 +216,33 @@ describe('App component (App.jsx)', () => {
       ).toBeTruthy();
     });
   });
+
+  it('closes the modal when "Not now" is clicked', async () => {
+    vi.spyOn(client, 'sendEvent').mockResolvedValue({ saved: true });
+    vi.spyOn(client, 'getSizeChart').mockResolvedValue({
+      sku: 'SKU-TSHIRT-CLASSIC',
+      category: 'tshirt',
+      region: 'US',
+      sizeChart: [],
+    });
+
+    render(
+      <App
+        productId="SKU-TSHIRT-CLASSIC"
+        apiUrl="http://localhost:5000"
+        apiKey="fw_pub_demo_123"
+        forcedVariant="treatment"
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /find my size/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /not now/i })).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /not now/i }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+  });
 });

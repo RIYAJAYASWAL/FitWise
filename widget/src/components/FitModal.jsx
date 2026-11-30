@@ -142,6 +142,7 @@ export function FitModal({
                   onSubmit={(measurements, targetRegion) => {
                     onCalculate(measurements, targetRegion);
                   }}
+                  onCancel={onClose}
                   loading={calcLoading}
                   error={calcError}
                   isSlow={isSlow}
