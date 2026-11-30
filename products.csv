@@ -5,6 +5,10 @@ product_name,sku,image
 "Men's Slim Tapered Jeans",SKU-JEANS-SKINNY,/mens-tapered-jeans.jpg
 "Anarkali Embroidered Kurta",SKU-KURTA-ANARKALI,/kurta-anarkali.jpg
 "Straight Cut Cotton Kurta",SKU-KURTA-STRAIGHT,/kurta-straight.jpg
-"Pure Silk Traditional Blouse",SKU-BLOUSE-SILK,https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=800
+"Pure Silk Traditional Blouse",SKU-BLOUSE-SILK,/blouse-silk.jpg
 "Summer Cotton Day Blouse",SKU-BLOUSE-COTTON,https://images.unsplash.com/photo-1564257631407-4deb1f99d992?w=800
 "Men's Handloom Linen Kurta",SKU-KURTA-MEN,/mens-linen-kurta.jpg
+"Tailored Wide Leg Trouser",SKU-TROUSER-WIDE,/wide-leg-trouser.png
+"Floral Wrap Midi Dress",SKU-DRESS-MIDI,/midi-dress.jpg
+"Polka Dot Wrap Blouse",SKU-BLOUSE-WRAP,/wrap-blouse.jpg
+
