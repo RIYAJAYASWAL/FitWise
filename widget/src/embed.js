@@ -128,6 +128,9 @@ export function mountWidget(target, overrideConfig = {}) {
   // Save active mount config
   activeMountConfig = { productId, apiUrl, apiKey };
 
+  // Ensure host container is not hidden by theme rules like `div:empty { display: none }`
+  container.style.setProperty('display', 'block', 'important');
+
   // Sync with API client configuration
   configureClient({ apiUrl, apiKey });
 

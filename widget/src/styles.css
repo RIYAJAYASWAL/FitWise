@@ -1,3 +1,7 @@
+:host {
+  display: block !important;
+}
+
 :host, .fitwise-widget-root {
   --fw-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --fw-primary: #4f46e5;
