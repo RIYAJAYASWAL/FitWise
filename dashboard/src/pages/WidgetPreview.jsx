@@ -51,7 +51,9 @@ export function WidgetPreview() {
   const dropdownRef = useRef(null);
 
   const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:5000";
-  const widgetUrl = import.meta.env.VITE_WIDGET_URL || "http://localhost:5173";
+  const widgetUrl =
+    import.meta.env.VITE_WIDGET_URL ||
+    (import.meta.env.PROD ? "https://fitwise-widget-bundle.vercel.app" : "http://localhost:5173");
   const publishableKey = import.meta.env.VITE_PUBLISHABLE_KEY || "fw_pub_demo_984f1a23c7e0";
 
   // Close dropdown on outside click
