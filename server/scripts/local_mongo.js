@@ -13,7 +13,6 @@ const mongod = await MongoMemoryServer.create({
     dbName: "fitwise_dev",
   },
 });
-
 console.log(`✅ Local MongoDB running successfully at ${mongod.getUri()}`);
 
 const handleExit = async () => {

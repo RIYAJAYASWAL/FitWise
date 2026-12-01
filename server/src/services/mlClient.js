@@ -50,6 +50,10 @@ const isNetworkError = (error) => {
   );
 };
 
+const isTransientStatus = (status) => status === 429 || (status >= 500 && status < 600);
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 /**
  * Call the ML service /predict endpoint with payload, headers, timeout, and retry.
  *
@@ -73,11 +77,24 @@ export const predict = async (payload) => {
   try {
     response = await doRequest();
   } catch (firstError) {
-    if (isNetworkError(firstError)) {
-      console.warn("⚠️ ML Service network error on first attempt. Retrying once...");
+    const status = firstError.response?.status;
+    if (isNetworkError(firstError) || isTransientStatus(status)) {
+      console.warn("⚠️ ML Service transient error on first attempt. Retrying once...");
+      if (isTransientStatus(status) && process.env.NODE_ENV !== "test") {
+        await sleep(1500);
+      }
       try {
         response = await doRequest();
       } catch (retryError) {
+        const retryStatus = retryError.response?.status;
+        if (!isNetworkError(retryError) && retryStatus && !isTransientStatus(retryStatus)) {
+          const clientErr = new Error(
+            retryError.response?.data?.error?.message || "ML request failed"
+          );
+          clientErr.status = retryStatus;
+          clientErr.code = retryError.response?.data?.error?.code || "BAD_REQUEST";
+          throw clientErr;
+        }
         const unavailableErr = new Error("ML service is unavailable");
         unavailableErr.status = 503;
         unavailableErr.code = "ML_UNAVAILABLE";
@@ -85,19 +102,10 @@ export const predict = async (payload) => {
         throw unavailableErr;
       }
     } else {
-      if (firstError.response?.status >= 500) {
-        const unavailableErr = new Error(
-          firstError.response?.data?.error?.message || "ML service unavailable"
-        );
-        unavailableErr.status = 503;
-        unavailableErr.code = "ML_UNAVAILABLE";
-        throw unavailableErr;
-      }
-
       const clientErr = new Error(
         firstError.response?.data?.error?.message || "ML request failed"
       );
-      clientErr.status = firstError.response?.status || 500;
+      clientErr.status = status || 500;
       clientErr.code = firstError.response?.data?.error?.code || "BAD_REQUEST";
       throw clientErr;
     }
